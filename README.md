@@ -40,7 +40,7 @@ rules:
 - `when` is a list of conditions, all of which must hold. `arg` is a dotted path into the arguments (`dest.country`, `items.0.sku`).
 - Operators: `eq`, `ne`, `in`, `not_in`, `prefix`, `suffix`, `contains`, `matches` (regexp), `gt`, `gte`, `lt`, `lte`, `exists`, `absent`.
 - A missing argument fails every operator except `ne`, `not_in` and `absent`.
-- `effectward check --policy FILE` validates a policy. Send SIGHUP to a running process to reload it.
+- `effectward check --policy FILE` validates a policy and warns about shadowed rules (an earlier rule that makes a later one unreachable, or that can override a later deny). Send SIGHUP to a running process to reload it.
 
 ## Call lifecycle
 
@@ -128,7 +128,9 @@ cd adapters/koog && gradle runExample
 
 ## Audit log
 
-One JSON object per line: `ts`, `event` (`decision`, `dispatch`, `complete`, `unknown`, `approve`, `deny`, `resolve`, `replay`, `conflict`), `key`, `server`, `tool`, `effect`, `rule`, `state`, `reason`, `actor`.
+One JSON object per line: `ts`, `event` (`decision`, `dispatch`, `complete`, `unknown`, `approve`, `deny`, `resolve`, `replay`, `repeat`, `conflict`), `key`, `server`, `tool`, `effect`, `rule`, `state`, `reason`, `actor`.
+
+`replay` is written only when a recorded `succeeded` or `failed` outcome is returned. A repeated begin for a key that is pending approval, in flight, unknown or denied is logged as `repeat`.
 
 ## Licence
 

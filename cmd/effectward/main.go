@@ -111,6 +111,9 @@ func runCheck(args []string) error {
 		return err
 	}
 	fmt.Printf("ok: %d rules, default %s\n", len(p.Rules), p.Default)
+	for _, w := range p.Lint() {
+		fmt.Println("warning:", w)
+	}
 	return nil
 }
 

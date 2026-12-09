@@ -179,7 +179,10 @@ func (e *Engine) Begin(req BeginRequest) (BeginResponse, error) {
 	}
 
 	ev := base
-	ev.Event, ev.State = "replay", string(rec.State)
+	ev.Event, ev.State = "repeat", string(rec.State)
+	if rec.State == store.Succeeded || rec.State == store.Failed {
+		ev.Event = "replay"
+	}
 	e.log(ev)
 	return e.outcomeFor(rec), nil
 }
