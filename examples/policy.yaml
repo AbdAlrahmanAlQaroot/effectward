@@ -1,0 +1,22 @@
+default: deny
+rules:
+  - name: reads-are-fine
+    tool: "get_*"
+    effect: allow
+  - name: small-payments
+    server: billing
+    tool: send_payment
+    when:
+      - {arg: amount, op: lte, value: 100}
+    effect: allow
+  - name: large-payments-need-a-human
+    server: billing
+    tool: send_payment
+    when:
+      - {arg: amount, op: gt, value: 100}
+    effect: require_approval
+    reason: payment above the automatic limit
+  - name: never-touch-prod
+    server: "prod-*"
+    effect: deny
+    reason: production servers are out of scope
