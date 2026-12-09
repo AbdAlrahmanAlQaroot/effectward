@@ -1,5 +1,7 @@
 # effectward
 
+Status: early and unreleased. No tagged releases yet; the API and file formats may change.
+
 A small guard for the side effects of agent tool calls. It sits between an agent and its tools and does four things:
 
 - Evaluates a deterministic YAML policy before a call runs (allow, deny, require_approval). No model in the loop.
@@ -9,9 +11,19 @@ A small guard for the side effects of agent tool calls. It sits between an agent
 
 It is not an MCP gateway, a registry, a scanner or a prompt guardrail. It guards side effects and nothing else.
 
-## Build
+## Install
+
+Install the binary with Go:
 
 ```
+go install github.com/AbdAlrahmanAlQaroot/effectward/cmd/effectward@main
+```
+
+Or build from source:
+
+```
+git clone https://github.com/AbdAlrahmanAlQaroot/effectward
+cd effectward
 go build -o effectward ./cmd/effectward
 ```
 
@@ -112,6 +124,8 @@ The proxy sits between an MCP client and a stdio MCP server and enforces the pol
 
 `adapters/koog` is a separate Gradle project that wraps Koog tools so every execution goes through the sidecar. It depends on Koog 1.4.0 and does not modify it.
 
+It is not published to Maven Central yet. Build it from source (`cd adapters/koog && gradle build`) and depend on the resulting jar or include the sources in your project.
+
 ```kotlin
 val registry = ToolRegistry { tool(SendPayment()) }
     .guarded(EffectwardClient("http://127.0.0.1:8787"), KotlinxSerializer(), server = "billing")
@@ -134,4 +148,4 @@ One JSON object per line: `ts`, `event` (`decision`, `dispatch`, `complete`, `un
 
 ## Licence
 
-Apache-2.0.
+Apache-2.0. See `LICENSE`.

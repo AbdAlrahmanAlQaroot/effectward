@@ -3,7 +3,7 @@ plugins {
     kotlin("plugin.serialization") version "2.3.20"
 }
 
-group = "dev.effectward"
+group = "io.github.abdalrahmanalqaroot"
 version = "0.1.0"
 
 repositories {
