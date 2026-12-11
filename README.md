@@ -2,14 +2,11 @@
 
 Policy, idempotency and an audit log for the side effects of agent tool calls. For people running agents that can pay, send or delete, and who need a call to be allowed, denied or sent for approval by a fixed rule, and never run twice. Early and unreleased: no tagged releases yet; the API and file formats may change.
 
-    go install github.com/AbdAlrahmanAlQaroot/effectward/cmd/effectward@main
-
 Runs as a Go sidecar, an MCP stdio proxy or a Koog adapter. No model in the loop. It is not an MCP gateway, a scanner or a prompt guardrail.
 
 What it does:
 
-
-- Evaluates a deterministic YAML policy before a call runs (allow, deny, require_approval). No model in the loop.
+- Evaluates a deterministic YAML policy before a call runs (allow, deny, require_approval).
 - Gives every side-effecting call an idempotency key and returns the recorded outcome when the same key comes back.
 - Marks a call as unknown when it was dispatched but no outcome arrived, and pauses any retry with that key until a human or script decides.
 - Writes an append-only JSONL audit log of every decision and outcome.
