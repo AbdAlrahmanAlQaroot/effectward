@@ -146,6 +146,40 @@ One JSON object per line: `ts`, `event` (`decision`, `dispatch`, `complete`, `un
 
 `replay` is written only when a recorded `succeeded` or `failed` outcome is returned. A repeated begin for a key that is pending approval, in flight, unknown or denied is logged as `repeat`.
 
+## FAQ
+
+### How do I require human approval for an agent tool call?
+
+Add a rule with `effect: require_approval` to the policy. The call is held as `pending_approval` until someone calls `POST /v1/calls/{key}/approve` or `/deny`. `require_approval` needs a key, so a keyless call that would need approval is denied.
+
+```yaml
+- name: large-payments-need-a-human
+  tool: send_payment
+  when:
+    - {arg: amount, op: gt, value: 100}
+  effect: require_approval
+```
+
+### How do I stop an AI agent from running the same payment or email twice?
+
+Send an idempotency key with each side-effecting call. When the same key and request come back, effectward returns the recorded `succeeded` or `failed` outcome (`replay`) and nothing is executed twice. The same key with a different request returns `conflict`.
+
+### Is there a Go library or sidecar for policy checks on MCP tool calls?
+
+Yes. `effectward proxy` sits between an MCP client and a stdio MCP server and enforces the policy on every `tools/call`. Denied and approval-pending calls never reach the server. It is not an MCP gateway, a scanner or a prompt guardrail.
+
+### Can I use effectward with Koog in Kotlin?
+
+There is a Koog adapter in `adapters/koog`: `.guarded(EffectwardClient("http://127.0.0.1:8787"), KotlinxSerializer(), server = "billing")` wraps a `ToolRegistry` so every execution goes through the sidecar. It is not published to Maven Central yet, so build it from source.
+
+### What happens if a tool call times out or the response is lost?
+
+The call is marked `unknown` and any retry with that key returns `approval_required` until a human or script approves, denies or resolves it. A late `complete` for an unknown call is accepted and resolves it.
+
+### Does effectward use a model to decide what is allowed?
+
+No. The policy is deterministic YAML evaluated top to bottom, first match wins, and `default` applies if nothing matches (`deny` when omitted). Every decision and outcome is written to an append-only JSONL audit log.
+
 ## Licence
 
 Apache-2.0. See `LICENSE`.
