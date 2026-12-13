@@ -1,0 +1,21 @@
+# effectward
+
+> effectward adds policy, idempotency and an audit log to the side effects of agent tool calls. It is for people running agents that can pay, send or delete, and who need a call to be allowed, denied or sent for approval by a fixed YAML rule, and never run twice. It is written in Go (1.27 or newer), runs as a sidecar HTTP service, an MCP stdio proxy or a Koog adapter, uses no model in the loop, and is licensed Apache-2.0. Early and unreleased: no tagged releases yet, and the API and file formats may change. It is not an MCP gateway, a scanner or a prompt guardrail.
+
+## Docs
+
+- [README](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/README.md): overview, install and scope
+- [Policy](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/README.md#policy): YAML rules, effects (allow, deny, require_approval) and operators
+- [Call lifecycle](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/README.md#call-lifecycle): idempotency keys, replay, conflict, in_flight and unknown calls
+- [Sidecar mode](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/README.md#sidecar-mode): HTTP API under /v1 for decide, begin, complete, approve, deny and resolve
+- [MCP stdio proxy](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/README.md#mcp-stdio-proxy): enforce the policy on every tools/call of an MCP server
+- [Koog adapter](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/README.md#koog-adapter): wrap Koog tools so every execution goes through the sidecar
+- [Audit log](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/README.md#audit-log): append-only JSONL record of every decision and outcome
+- [FAQ](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/README.md#faq): common questions
+
+## Optional
+
+- [Command line entry point](https://github.com/AbdAlrahmanAlQaroot/effectward/tree/main/cmd/effectward): the effectward binary
+- [Koog adapter sources](https://github.com/AbdAlrahmanAlQaroot/effectward/tree/main/adapters/koog): Gradle project
+- [Examples](https://github.com/AbdAlrahmanAlQaroot/effectward/tree/main/examples)
+- [License](https://github.com/AbdAlrahmanAlQaroot/effectward/blob/main/LICENSE): Apache-2.0

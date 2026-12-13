@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>effectward: policy, idempotency and audit log for agent tool calls (Go, MCP proxy)</title>
+<meta name="description" content="Go sidecar and MCP stdio proxy that adds policy, idempotency and an audit log to agent tool calls. Unreleased; no model in the loop.">
+<link rel="canonical" href="https://abdalrahmanalqaroot.github.io/effectward/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="effectward: policy, idempotency and audit log for agent tool calls (Go, MCP proxy)">
+<meta property="og:description" content="Go sidecar and MCP stdio proxy that adds policy, idempotency and an audit log to agent tool calls. Unreleased; no model in the loop.">
+<meta property="og:url" content="https://abdalrahmanalqaroot.github.io/effectward/">
+<meta property="og:site_name" content="effectward">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "effectward",
+  "description": "Policy, idempotency and an audit log for the side effects of agent tool calls. For people running agents that can pay, send or delete, and who need a call to be allowed, denied or sent for approval by a fixed rule, and never run twice. Early and unreleased: no tagged releases yet; the API and file formats may change.",
+  "codeRepository": "https://github.com/AbdAlrahmanAlQaroot/effectward",
+  "programmingLanguage": "Go",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "author": {
+    "@type": "Person",
+    "name": "Abd Alrahman Qaroot"
+  },
+  "url": "https://abdalrahmanalqaroot.github.io/effectward/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I require human approval for an agent tool call?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Add a rule with effect: require_approval to the policy. The call is held as pending_approval until someone calls POST /v1/calls/{key}/approve or /deny. require_approval needs a key, so a keyless call that would need approval is denied."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I stop an AI agent from running the same payment or email twice?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Send an idempotency key with each side-effecting call. When the same key and request come back, effectward returns the recorded succeeded or failed outcome (replay) and nothing is executed twice. The same key with a different request returns conflict."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a Go library or sidecar for policy checks on MCP tool calls?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. effectward proxy sits between an MCP client and a stdio MCP server and enforces the policy on every tools/call. Denied and approval-pending calls never reach the server. It is not an MCP gateway, a scanner or a prompt guardrail."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use effectward with Koog in Kotlin?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There is a Koog adapter in adapters/koog: .guarded(EffectwardClient(\"http://127.0.0.1:8787\"), KotlinxSerializer(), server = \"billing\") wraps a ToolRegistry so every execution goes through the sidecar. It is not published to Maven Central yet, so build it from source."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if a tool call times out or the response is lost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The call is marked unknown and any retry with that key returns approval_required until a human or script approves, denies or resolves it. A late complete for an unknown call is accepted and resolves it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does effectward use a model to decide what is allowed?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The policy is deterministic YAML evaluated top to bottom, first match wins, and default applies if nothing matches (deny when omitted). Every decision and outcome is written to an append-only JSONL audit log."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1b1f24;--mut:#57606a;--bd:#d0d7de;--code:#f6f8fa;--link:#0550ae}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--code:#161b22;--link:#79c0ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2rem 1rem 4rem}
+a{color:var(--link)}
+h1{font-size:2rem;margin:0 0 .5rem}
+h2{margin-top:2.5rem;border-bottom:1px solid var(--bd);padding-bottom:.3rem}
+h3{margin-top:1.5rem;font-size:1.05rem}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:6px;padding:1rem;overflow-x:auto}
+code{background:var(--code);padding:.1em .3em;border-radius:4px}
+pre code{background:none;padding:0}
+nav ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:1rem}
+.mut{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>effectward</h1>
+<p>Policy, idempotency and an audit log for the side effects of agent tool calls. For people running agents that can pay, send or delete, and who need a call to be allowed, denied or sent for approval by a fixed rule, and never run twice. Early and unreleased: no tagged releases yet; the API and file formats may change.</p>
+<p class="mut">Runs as a Go sidecar, an MCP stdio proxy or a Koog adapter. No model in the loop. It is not an MCP gateway, a scanner or a prompt guardrail.</p>
+<nav><ul>
+<li><a href="https://github.com/AbdAlrahmanAlQaroot/effectward">GitHub repository</a></li>
+<li><a href="llms.txt">llms.txt</a></li>
+<li><a href="https://pkg.go.dev/github.com/AbdAlrahmanAlQaroot/effectward">Package page on pkg.go.dev</a></li>
+</ul></nav>
+</header>
+<section>
+<h2>Install</h2>
+<pre><code>go install github.com/AbdAlrahmanAlQaroot/effectward/cmd/effectward@main</code></pre>
+<p>Go 1.27 or newer. The only dependency is <code>gopkg.in/yaml.v3</code>.</p>
+</section>
+<section>
+<h2>Usage</h2>
+<p>Start the sidecar, then send a keyed call and its outcome:</p>
+<pre><code>effectward serve --policy policy.yaml --state state.jsonl --audit audit.jsonl --listen 127.0.0.1:8787
+
+curl -s localhost:8787/v1/calls/begin -d '{"key":"inv-42","server":"billing","tool":"send_payment","args":{"amount":50}}'
+curl -s localhost:8787/v1/calls/complete -d '{"key":"inv-42","status":"succeeded","result":{"id":"p-1"}}'</code></pre>
+<p>The API has no authentication. Bind it to loopback or put it behind something that authenticates.</p>
+</section>
+<section>
+<h2>FAQ</h2>
+<h3>How do I require human approval for an agent tool call?</h3>
+<p>Add a rule with <code>effect: require_approval</code> to the policy. The call is held as <code>pending_approval</code> until someone calls <code>POST /v1/calls/{key}/approve</code> or <code>/deny</code>. <code>require_approval</code> needs a key, so a keyless call that would need approval is denied.</p>
+<h3>How do I stop an AI agent from running the same payment or email twice?</h3>
+<p>Send an idempotency key with each side-effecting call. When the same key and request come back, effectward returns the recorded <code>succeeded</code> or <code>failed</code> outcome (<code>replay</code>) and nothing is executed twice. The same key with a different request returns <code>conflict</code>.</p>
+<h3>Is there a Go library or sidecar for policy checks on MCP tool calls?</h3>
+<p>Yes. <code>effectward proxy</code> sits between an MCP client and a stdio MCP server and enforces the policy on every <code>tools/call</code>. Denied and approval-pending calls never reach the server. It is not an MCP gateway, a scanner or a prompt guardrail.</p>
+<h3>Can I use effectward with Koog in Kotlin?</h3>
+<p>There is a Koog adapter in <code>adapters/koog</code>: <code>.guarded(EffectwardClient("http://127.0.0.1:8787"), KotlinxSerializer(), server = "billing")</code> wraps a <code>ToolRegistry</code> so every execution goes through the sidecar. It is not published to Maven Central yet, so build it from source.</p>
+<h3>What happens if a tool call times out or the response is lost?</h3>
+<p>The call is marked <code>unknown</code> and any retry with that key returns <code>approval_required</code> until a human or script approves, denies or resolves it. A late <code>complete</code> for an unknown call is accepted and resolves it.</p>
+<h3>Does effectward use a model to decide what is allowed?</h3>
+<p>No. The policy is deterministic YAML evaluated top to bottom, first match wins, and <code>default</code> applies if nothing matches (<code>deny</code> when omitted). Every decision and outcome is written to an append-only JSONL audit log.</p>
+</section>
+<footer>
+<p class="mut">Apache-2.0. Source and full documentation: <a href="https://github.com/AbdAlrahmanAlQaroot/effectward">https://github.com/AbdAlrahmanAlQaroot/effectward</a>.</p>
+</footer>
+</main>
+</body>
+</html>
